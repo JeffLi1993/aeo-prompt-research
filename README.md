@@ -44,7 +44,7 @@ prompt research example.com
 
 On your first run, enter your Sandbase API key in the local browser window. Choose whether to remember it and click **Continue**. Your report starts automatically. If the process already has `SANDBASE_API_KEY`, you can skip setup. Never paste a key into chat.
 
-[Get $5 in API credits with a new Sandbase account](https://www.sandbase.ai/login?promo=3M5H4B6NT7) · [Try the hosted version](https://promptresearch.online/)
+[🔥 Get $5 in API credits with a new Sandbase account](https://www.sandbase.ai/login?promo=3M5H4B6NT7) 
 
 Live requests may incur charges. On headless systems, set the environment variable for the process running the client. To update an older Skill, rerun the install command and allow it to update.
 

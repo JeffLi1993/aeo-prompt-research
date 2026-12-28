@@ -45,7 +45,7 @@ prompt research 下 example.com
 
 首次使用时，在自动打开的本机浏览器页面输入 Sandbase API Key。选择是否保存，再点 **Continue**，原任务会继续运行。已设置 `SANDBASE_API_KEY` 的进程会跳过配置。请勿在聊天窗口粘贴 Key。
 
-[新注册 Sandbase 领 $5 API 额度](https://www.sandbase.ai/login?promo=3M5H4B6NT7) · [试用在线版](https://promptresearch.online/)
+[🔥 新注册 Sandbase 领 $5 API 额度](https://www.sandbase.ai/login?promo=3M5H4B6NT7)
 
 实际调用可能收费。没有桌面浏览器时，请为运行客户端的进程配置环境变量。升级旧版 Skill 时，请重新执行安装命令并允许更新。
 
