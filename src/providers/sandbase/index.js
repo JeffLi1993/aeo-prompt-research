@@ -1,4 +1,4 @@
-import { organicBody, longTailWhere } from '../../expansion/index.js'
+import { organicBody } from '../../expansion/index.js'
 import { fanoutPrompt } from '../../prompts/index.js'
 import { parseSource } from './parse.js'
 import { extractPage } from './page.js'
@@ -46,7 +46,6 @@ function requestFor(
             mode === 'matching'
               ? 50
               : Math.min(50, Math.max(1, Number.parseInt(limit) || 10)),
-          ...(mode === 'matching' ? { where: longTailWhere(false) } : {}),
         },
       ]
     }

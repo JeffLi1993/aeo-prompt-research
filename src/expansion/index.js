@@ -40,7 +40,6 @@ export function organicBody(
     date,
     country: gl,
     limit: 50,
-    where: longTailWhere(true),
   }
 }
 

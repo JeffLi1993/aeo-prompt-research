@@ -13,6 +13,7 @@ interface SourceStats {
   error?: string
 }
 type CollectedRow = Pick<Row, 'text' | 'matches' | 'source'>
+import { classifyIntent } from '../intent/index.js'
 import { getSeed } from '../extraction/seed.js'
 import { sources as listSources } from '../sources/index.js'
 import {
@@ -27,6 +28,56 @@ export function cleanFanout(text: string) {
     .replace(/(?:^|\s)[+-]?site:\s*\S+/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+function minimumWords(total: number) {
+  if (total <= 100) return 1
+  if (total <= 300) return 3
+  if (total <= 500) return 4
+  if (total <= 1000) return 5
+  return 6
+}
+
+// Apply the length preference once, after merging evidence from all sources.
+function selectRows(
+  rows: Map<string, CollectedRow>,
+  sources: SourceStats[],
+  lengthFiltered: Set<string>,
+) {
+  const stats = new Map(sources.map((s) => [s.id, s]))
+  const threshold = minimumWords(rows.size)
+  for (const source of sources)
+    if (lengthFiltered.has(source.id)) source.minWords = threshold
+
+  const deferred: { key: string; words: number; evidence: number }[] = []
+  for (const [key, row] of rows) {
+    const words = key.split(' ').length
+    if (words >= threshold) continue
+    const ids = new Set(row.matches.map((m) => m.id))
+    // A single unrestricted source (including any AI fan-out) protects the row.
+    if ([...ids].some((id) => stats.get(id)?.minWords === 1)) continue
+    const decision = classifyIntent(key)
+    if (
+      decision.intentMethod === 'pattern' ||
+      decision.intent === 'Transactional' ||
+      decision.intent === 'Navigational' ||
+      decision.intent === 'Commercial'
+    )
+      continue
+    deferred.push({ key, words, evidence: ids.size })
+  }
+
+  // Backfill with longer, independently corroborated queries first.
+  const kept = rows.size - deferred.length
+  const needed = Math.max(0, 100 - kept)
+  if (needed)
+    deferred.sort((a, b) => b.words - a.words || b.evidence - a.evidence)
+  for (const { key } of deferred.slice(needed)) rows.delete(key)
+  for (const row of rows.values()) {
+    for (const id of new Set(row.matches.map((m) => m.id)))
+      stats.get(id)!.count++
+  }
+  return [...rows.values()]
 }
 
 export async function research(
@@ -77,6 +128,7 @@ export async function research(
     'ahrefs-matching',
     'organic',
   ])
+  const lengthFiltered = new Set<string>()
   let secondary: string[] = []
   async function collect(
     id: string,
@@ -84,7 +136,6 @@ export async function research(
     inputs: string[],
     parser = id,
   ) {
-    const seen = new Set()
     const stats: SourceStats = {
       id,
       name,
@@ -92,8 +143,9 @@ export async function research(
       returned: 0,
       requests: 0,
       failed: 0,
-      minWords: longTail.has(parser) ? 6 : 1,
+      minWords: 1,
     }
+    if (longTail.has(parser)) lengthFiltered.add(id)
     sources.push(stats)
 
     options.onProgress?.(id)
@@ -118,8 +170,7 @@ export async function research(
           const text =
             id === 'openai' || id === 'claude' ? cleanFanout(raw) : raw
           const key = normalize(text)
-          if (!key || key.split(' ').length < stats.minWords) continue
-          seen.add(key)
+          if (!/[\p{L}\p{N}]/u.test(key) || key.includes('\uFFFD')) continue
           const item: CollectedRow = rows.get(key) ?? {
             text,
             source: '',
@@ -144,7 +195,6 @@ export async function research(
           break
       }
     }
-    stats.count = seen.size
     if (stats.failed)
       errors.push(name + ' · ' + stats.failed + ' failed · ' + stats.error)
   }
@@ -184,7 +234,7 @@ export async function research(
     title,
     seeds: [{ seed, evidence }],
     secondary,
-    rows: [...rows.values()],
+    rows: selectRows(rows, sources, lengthFiltered),
     sources,
     errors,
     models: { seedModel: usedSeedModel, claude, gemini, openai },
