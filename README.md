@@ -30,41 +30,37 @@ Prompt Research reads the page, verifies a seed phrase against its text, then co
 <a id="skill"></a>
 ## Quick start
 
-Install the Skill from GitHub:
+Install Node.js 20.19+ and npm. Run this command and select your client. The Skill includes its own runner, so MCP is optional.
 
 ```sh
 npx skills add https://github.com/JeffLi1993/aeo-prompt-research --skill prompt-research
 ```
 
-Get a Sandbase API key, then save it locally. One key covers all sources. Live requests may incur charges.
-
-🎁 **Discount** · Exclusive partner channel. Get 5 free credits and run a few more reports.
-
-[https://www.sandbase.ai/login?promo=3M5H4B6NT7](https://www.sandbase.ai/login?promo=3M5H4B6NT7)
-
-Open Codex and enter:
+In Codex, Claude Code or Cursor, type:
 
 ```
 prompt research example.com
 ```
 
-Replace `example.com` with the site or page you want to analyze. Claude Code and Cursor work the same way.
+On your first run, enter your Sandbase API key in the local browser window. Choose whether to remember it and click **Continue**. Your report starts automatically. If the process already has `SANDBASE_API_KEY`, you can skip setup. Never paste a key into chat.
 
-Keep the key out of chat. To save or replace it locally, run `npm run setup` or `npm run setup -- --reset-key` from the project root. You can also set `SANDBASE_API_KEY`.
+[Get $5 in API credits with a new Sandbase account](https://www.sandbase.ai/login?promo=3M5H4B6NT7) · [Try the hosted version](https://promptresearch.online/)
 
-To try the hosted version first, open [promptresearch.online](https://promptresearch.online/).
+Live requests may incur charges. On headless systems, set the environment variable for the process running the client. To update an older Skill, rerun the install command and allow it to update.
 
 <a id="cli"></a>
 ## CLI
 
-Install Node.js 20.19+ and npm. [Download the prebuilt ZIP](https://github.com/JeffLi1993/aeo-prompt-research/releases/latest/download/prompt-research.zip), unzip it and run `npm run setup` in the project folder. Select clients with **Space**, press **Enter**, and paste the key at the masked prompt.
+Install Node.js 20.19+ and npm. [Download the prebuilt ZIP](https://github.com/JeffLi1993/aeo-prompt-research/releases/latest/download/prompt-research.zip), unzip it and run `npm run setup` in the project folder. Select clients with **Space** and press **Enter**. Connect Sandbase on your first run.
 
 The ZIP includes the executable. If you cloned the repository, the same command installs the locked dependencies and builds the CLI on first use.
 
 | Task | Command |
 | --- | --- |
 | Install for selected clients | `npm run setup -- --clients codex,claude,cursor` |
-| Replace the saved key | `npm run setup -- --reset-key` |
+| Check the credential source | `node dist/prompt-research.mjs auth --status` |
+| Replace the saved key | `node dist/prompt-research.mjs auth` |
+| Save a key from a masked terminal prompt | `node dist/prompt-research.mjs auth --terminal` |
 | Preview requests without spending credits | `node dist/prompt-research.mjs run example.com --dry-run` |
 
 Run from the project root after setup. The default market is the US and the default language is English.
@@ -119,7 +115,9 @@ To switch backends, implement `Provider` in `src/providers/types.ts` and pass it
 ## Costs and privacy
 
 - Live requests send URLs, page evidence and queries to Sandbase and its upstream providers. The HTTP cap includes polls and does not set a spending limit.
-- Setup stores a plain-text key in `~/.prompt-research/key` with owner-only permissions on Unix. The CLI and MCP server prefer `SANDBASE_API_KEY` if set. They do not automatically load `.env` files. Keep keys out of chat.
+- The runner checks the process environment (`SANDBASE_API_KEY`), system storage, then the legacy plaintext file `~/.prompt-research/key`. It never scans project .env files. For Codex stdio MCP, add `env_vars = ["SANDBASE_API_KEY"]` to the server configuration to forward the variable by name.
+- The setup page listens only on 127.0.0.1 and expires after five minutes. Uncheck Remember for one run. Saved keys use macOS Keychain, Windows DPAPI (`~/.prompt-research/key.dpapi`) or Linux Secret Service (requires secret-tool). Legacy files are left intact. To clear saved credentials, also remove the `ai.sandbase.prompt-research` system entry or the DPAPI file.
+- For a standalone Skill, run `node scripts/run.mjs --status` from its directory to check the source or use `--reset-key` to replace a saved key.
 - MCP reports stay under `~/.prompt-research/jobs/` until deleted. The CLI writes to stdout.
 
 To uninstall, remove the `prompt-research` MCP entry and the matching skill folder under `~/.agents/skills/`, `~/.claude/skills/` or `~/.cursor/skills/`. After disconnecting all clients, remove `~/.prompt-research/` if you no longer need the key or reports.

@@ -1,5 +1,8 @@
+import { configure, credential } from '../auth/credentials.js'
+import { password } from '@inquirer/prompts'
+import { render } from './render.js'
 import { Command } from 'commander'
-import { execute, render, schema, format, worker } from './local.js'
+import { execute, schema, format, worker } from './local.js'
 import { install } from './init.js'
 import { serve } from '../mcp/index.js'
 declare const VERSION: string
@@ -9,6 +12,25 @@ cli
   .option('--clients <list>', 'comma separated: codex,claude,cursor')
   .option('--reset-key', 'replace saved Sandbase key')
   .action(install)
+cli
+  .command('auth')
+  .description('Configure Sandbase without installing an MCP client')
+  .option('--status', 'Print the credential source only')
+  .option('--terminal', 'Use a masked interactive terminal')
+  .action(async (options) => {
+    if (options.status) {
+      console.log(credential()?.source ?? 'not configured')
+      return
+    }
+    if (options.terminal && !process.stdin.isTTY)
+      throw Error('Use a local terminal or set SANDBASE_API_KEY.')
+    await configure(
+      options.terminal
+        ? () => password({ message: 'Sandbase API key', mask: '*' })
+        : undefined,
+    )
+    console.log('Sandbase key saved.')
+  })
 cli.command('mcp').description('Start stdio MCP server').action(serve)
 cli.command('_worker <id>', { hidden: true }).action(worker)
 cli

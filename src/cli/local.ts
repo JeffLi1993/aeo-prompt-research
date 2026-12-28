@@ -1,3 +1,4 @@
+import { render } from './render.js'
 import {
   existsSync,
   mkdirSync,
@@ -7,7 +8,8 @@ import {
   linkSync,
   unlinkSync,
 } from 'node:fs'
-import { homedir } from 'node:os'
+import { home } from '../auth/keychain.js'
+import { requireKey } from '../auth/credentials.js'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
@@ -15,15 +17,6 @@ import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import { createResearch, target, adaptReport, type Report } from '../index.js'
 
-export const home = join(homedir(), '.prompt-research')
-export const keyFile = join(home, 'key')
-export function key() {
-  const value =
-    process.env.SANDBASE_API_KEY?.trim() ||
-    (existsSync(keyFile) && readFileSync(keyFile, 'utf8').trim())
-  if (!value) throw Error('Set SANDBASE_API_KEY or run prompt-research init.')
-  return value
-}
 export function write(path: string, body: string, exclusive = false) {
   const tmp = path + '.' + randomUUID()
   writeFileSync(tmp, body, { flag: 'wx', mode: 0o600 })
@@ -83,7 +76,6 @@ export function cancel(id: string) {
   return status(id)
 }
 export function start(input: Input) {
-  key()
   const id = randomUUID()
   mkdirSync(folder(id), { recursive: true, mode: 0o700 })
   save(id, 'input.json', input)
@@ -125,7 +117,11 @@ export async function execute(
     if ([401, 402].includes(res.status)) stopped = 'Sandbase HTTP ' + res.status
     return res
   }
-  const engine = createResearch({ apiKey: key(), request })
+  const apiKey = await requireKey(signal, () =>
+    progress('waiting-for-sandbase', count),
+  )
+  signal?.throwIfAborted()
+  const engine = createResearch({ apiKey, request })
   try {
     const result = await engine.run({
       ...input,
@@ -223,32 +219,6 @@ export function results(
   }
 }
 export const format = z.enum(['json', 'csv', 'md'])
-export function render(data: Report, type: z.infer<typeof format>) {
-  if (type === 'json') return JSON.stringify(data, null, 2)
-  const records = data.rows.map((r) => [r.text, r.topic, r.intent, r.source])
-  if (type === 'csv') {
-    const cell = (v: string) =>
-      '"' + v.replace(/^(?=\s*[=+@-])/, "'").replaceAll('"', '""') + '"'
-    return [['Prompt', 'Topic', 'Intent', 'Source'], ...records]
-      .map((row) => row.map(cell).join(','))
-      .join('\r\n')
-  }
-  return [
-    '# ' + data.title,
-    data.url,
-    'Seed: ' + data.seeds[0].seed,
-    ...data.errors.map((e) => 'Warning: ' + e),
-    ...data.topics.flatMap((t) => [
-      '## ' + t.name,
-      ...records
-        .filter((r) => r[1] === t.name)
-        .map(
-          ([text, , intent, source]) =>
-            '- ' + text + ' (' + intent + ' · ' + source + ')',
-        ),
-    ]),
-  ].join('\n\n')
-}
 export function exportJob(id: string, type: z.infer<typeof format>) {
   const path = file(id, 'export.' + format.parse(type))
   write(path, render(report(id), type))

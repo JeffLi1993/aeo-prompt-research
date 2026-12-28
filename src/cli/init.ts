@@ -2,8 +2,11 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { spawnSync } from 'node:child_process'
-import { checkbox, password } from '@inquirer/prompts'
-import { home, keyFile, write, key } from './local.js'
+import { checkbox } from '@inquirer/prompts'
+import { write } from './local.js'
+import { home } from '../auth/keychain.js'
+import { configure } from '../auth/credentials.js'
+declare const SKILL_RUNNER: string
 declare const SKILL_TEXT: string
 const name = 'prompt-research'
 const bin = join(home, name + '.mjs')
@@ -75,24 +78,7 @@ export async function install(options: {
   if (!chosen.length || chosen.some((id) => !clients.includes(id)))
     throw Error('Choose codex,claude,cursor')
   mkdirSync(home, { recursive: true, mode: 0o700 })
-  if (
-    options.resetKey ||
-    (!process.env.SANDBASE_API_KEY && !existsSync(keyFile))
-  ) {
-    const value = (
-      await password({
-        message: 'Sandbase API key (https://www.sandbase.ai/)',
-        mask: '*',
-      })
-    ).trim()
-    if (!value) throw Error('Empty key')
-    write(keyFile, value + '\n')
-  }
-  key()
-  if (process.env.SANDBASE_API_KEY)
-    console.log(
-      'Using SANDBASE_API_KEY. Ensure your MCP host inherits it, or use init --reset-key to save a local key.',
-    )
+  if (options.resetKey) await configure()
   write(bin, readFileSync(new URL(import.meta.url), 'utf8'))
   const failed = []
   for (const client of chosen) {
@@ -104,14 +90,22 @@ export async function install(options: {
         name,
       )
       const path = join(dir, 'SKILL.md')
-      if (
-        existsSync(path) &&
-        readFileSync(path, 'utf8') !== SKILL_TEXT &&
-        !existsSync(join(dir, '.prompt-research-managed'))
-      )
-        throw Error('Existing unmanaged skill at ' + path)
+      const runner = join(dir, 'scripts', 'run.mjs')
       register(client)
-      mkdirSync(dir, { recursive: true })
+      if (
+        (existsSync(path) || existsSync(runner)) &&
+        !existsSync(join(dir, '.prompt-research-managed'))
+      ) {
+        console.log(
+          'Installed MCP for ' +
+            client +
+            '. Keeping the separately installed Skill at ' +
+            dir,
+        )
+        continue
+      }
+      mkdirSync(join(dir, 'scripts'), { recursive: true })
+      write(runner, SKILL_RUNNER)
       write(path, SKILL_TEXT)
       write(join(dir, '.prompt-research-managed'), '1')
       console.log('Installed MCP + Skill for ' + client)

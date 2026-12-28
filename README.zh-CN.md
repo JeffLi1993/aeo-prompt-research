@@ -31,41 +31,37 @@ Prompt Research 会读取页面，从原文中确认核心关键词，再收集�
 <a id="skill"></a>
 ## 快速开始
 
-从 GitHub 安装 Skill：
+准备好 Node.js 20.19+ 和 npm，安装 Skill 并选择对应的客户端。Skill 已包含运行脚本，无需另装 MCP。
 
 ```sh
 npx skills add https://github.com/JeffLi1993/aeo-prompt-research --skill prompt-research
 ```
 
-到 Sandbase 领取 API Key，并保存到本机。所有数据源共用这一个 Key，实际调用可能产生费用。
-
-🎁 **折扣优惠** · 独家合作渠道，免费送 5 credits，大家可以多跑几个报告。
-
-[https://www.sandbase.ai/login?promo=3M5H4B6NT7](https://www.sandbase.ai/login?promo=3M5H4B6NT7)
-
-打开 Codex，输入：
+在 Codex、Claude Code 或 Cursor 里输入：
 
 ```
 prompt research 下 example.com
 ```
 
-把 `example.com` 换成你要分析的网站或具体页面。Claude Code 和 Cursor 同样这样用。
+首次使用时，在自动打开的本机浏览器页面输入 Sandbase API Key。选择是否保存，再点 **Continue**，原任务会继续运行。已设置 `SANDBASE_API_KEY` 的进程会跳过配置。请勿在聊天窗口粘贴 Key。
 
-请勿把 Key 发到聊天窗口。在项目根目录运行 `npm run setup` 或 `npm run setup -- --reset-key`，即可在终端隐藏输入中保存或更换 Key。也可以设置环境变量 `SANDBASE_API_KEY`。
+[新注册 Sandbase 领 $5 API 额度](https://www.sandbase.ai/login?promo=3M5H4B6NT7) · [试用在线版](https://promptresearch.online/)
 
-想先看看效果，可以直接打开[在线版](https://promptresearch.online/)。
+实际调用可能收费。没有桌面浏览器时，请为运行客户端的进程配置环境变量。升级旧版 Skill 时，请重新执行安装命令并允许更新。
 
 <a id="cli"></a>
 ## 命令行 CLI
 
-准备好 Node.js 20.19 或更高版本和 npm。[下载预编译 ZIP](https://github.com/JeffLi1993/aeo-prompt-research/releases/latest/download/prompt-research.zip)，解压后在项目根目录运行 `npm run setup`。按**空格**选择客户端，按**回车**确认，然后在隐藏输入提示中粘贴 Key。
+准备好 Node.js 20.19 或更高版本和 npm。[下载预编译 ZIP](https://github.com/JeffLi1993/aeo-prompt-research/releases/latest/download/prompt-research.zip)，解压后在项目根目录运行 `npm run setup`。按**空格**选择客户端，按**回车**确认。首次研究时再连接 Sandbase。
 
 ZIP 已包含可执行文件。如果你克隆了源码仓库，首次运行同一条命令时会自动安装锁定版本的依赖并构建 CLI。
 
 | 常用操作 | 命令 |
 | --- | --- |
 | 指定客户端，可按需删减 | `npm run setup -- --clients codex,claude,cursor` |
-| 更换已保存的 Key | `npm run setup -- --reset-key` |
+| 查看凭证来源 | `node dist/prompt-research.mjs auth --status` |
+| 更换已保存的 Key | `node dist/prompt-research.mjs auth` |
+| 手动在终端隐藏输入并保存 Key | `node dist/prompt-research.mjs auth --terminal` |
 | 预估请求次数，不调用 API | `node dist/prompt-research.mjs run example.com --dry-run` |
 
 安装后在项目根目录运行。默认研究美国市场，语言为英语。
@@ -120,7 +116,9 @@ console.log(report.topics)
 ## 费用与隐私
 
 - 实际研究会将网址、页面摘录和查询词发送给 Sandbase 及其上游服务。请求上限包含轮询次数，无法直接限制消费金额。
-- 安装向导将 Key 以明文保存在 `~/.prompt-research/key`，在 Unix 系统上仅文件所有者可读写。CLI 和 MCP 优先使用环境变量 `SANDBASE_API_KEY`，不会自动加载 `.env`。请勿将 Key 发到聊天窗口。
+- 依次读取进程环境变量 `SANDBASE_API_KEY`、系统凭证库、旧版明文文件 `~/.prompt-research/key`。不会扫描项目 .env。Codex 的 stdio MCP 可在对应服务的配置中使用 `env_vars = ["SANDBASE_API_KEY"]` 转发变量名。
+- 本地页面只监听 127.0.0.1，五分钟后失效。取消勾选即可仅本次使用。保存时使用 macOS 钥匙串、Windows DPAPI（`~/.prompt-research/key.dpapi`）或 Linux Secret Service（需 secret-tool）。不自动删除旧文件。卸载时如需清除凭证，请同时移除系统中名为 `ai.sandbase.prompt-research` 的条目或 DPAPI 文件。
+- 单独安装 Skill 时，可在 Skill 目录运行 `node scripts/run.mjs --status` 查看来源，或用 `--reset-key` 重新配置。
 - MCP 任务和导出文件保存在 `~/.prompt-research/jobs/`，直到手动删除。CLI 默认将报告写入标准输出。
 
 卸载时，先在客户端移除 `prompt-research` MCP 配置，再删除 `~/.agents/skills/`、`~/.claude/skills/` 或 `~/.cursor/skills/` 下对应的 `prompt-research` 文件夹。所有客户端断开连接后，如需清除 Key 和本地报告，可删除 `~/.prompt-research/`。

@@ -1,6 +1,6 @@
 {
   "name": "prompt-research",
-  "version": "0.3.1",
+  "version": "0.5.0",
   "type": "module",
   "description": "Research search queries and AI fan-out prompts from a URL using one Sandbase key.",
   "engines": {
@@ -29,9 +29,10 @@
   ],
   "scripts": {
     "build": "tsc && node scripts/build.mjs",
+    "build:skill": "tsc && node scripts/build.mjs --sync-skill",
     "watch": "tsc --watch",
     "setup": "node scripts/setup.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build -- --check-skill"
   },
   "devDependencies": {
     "@inquirer/prompts": "^7.10.1",
