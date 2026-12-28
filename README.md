@@ -1,4 +1,4 @@
-<h1 align="center"><img src="./logo.svg" width="36" height="36" alt="" align="absmiddle"> Prompt Research</h1>
+<h1 align="center"><img src="./assets/logo.svg" width="36" height="36" alt="" align="absmiddle"> Prompt Research</h1>
 
 <p align="center"><strong>Enter a URL and see how GEO users search for your product.</strong><br>
 In Codex, Claude Code or Cursor, collect search queries and AI search fan-outs, group them by topic and intent, and keep the source for each result. Built for GEO &amp; SEO.</p>
@@ -57,7 +57,9 @@ To try the hosted version first, open [promptresearch.online](https://promptrese
 <a id="cli"></a>
 ## CLI
 
-For local MCP and CLI, install Node.js 20.19+ and npm, then run `npm run setup` in the extracted ZIP or repository root. Select clients with **Space**, press **Enter**, and paste the key at the masked prompt. The release ZIP includes the executable. A source checkout installs locked dependencies on first use.
+Install Node.js 20.19+ and npm. [Download the prebuilt ZIP](https://github.com/JeffLi1993/aeo-prompt-research/releases/latest/download/prompt-research.zip), unzip it and run `npm run setup` in the project folder. Select clients with **Space**, press **Enter**, and paste the key at the masked prompt.
+
+The ZIP includes the executable. If you cloned the repository, the same command installs the locked dependencies and builds the CLI on first use.
 
 | Task | Command |
 | --- | --- |

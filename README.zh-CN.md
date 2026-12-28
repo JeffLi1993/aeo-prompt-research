@@ -1,4 +1,4 @@
-<h1 align="center"><img src="./logo.svg" width="36" height="36" alt="" align="absmiddle">Prompt Research</h1>
+<h1 align="center"><img src="./assets/logo.svg" width="36" height="36" alt="" align="absmiddle">Prompt Research</h1>
 
 <p align="center"><strong>输入一个网址，看看 GEO 用户会怎样搜索你的产品。</strong><br>
 在 Codex、Claude Code 或 Cursor 中收集搜索词和 AI 联网检索词，按主题与搜索意图分组，保留每条结果的来源。主要是为了 GEO & SEO </p>
@@ -58,7 +58,9 @@ prompt research 下 example.com
 <a id="cli"></a>
 ## 命令行 CLI
 
-本地使用 MCP 和 CLI 时，先准备 Node.js 20.19 或更高版本和 npm，再在解压后的 ZIP 或仓库根目录运行 `npm run setup`。按**空格**选择客户端，按**回车**确认，在隐藏输入提示中粘贴 Key。发布版 ZIP 自带可执行文件。使用源码时，首次运行会自动安装锁定版本的依赖。
+准备好 Node.js 20.19 或更高版本和 npm。[下载预编译 ZIP](https://github.com/JeffLi1993/aeo-prompt-research/releases/latest/download/prompt-research.zip)，解压后在项目根目录运行 `npm run setup`。按**空格**选择客户端，按**回车**确认，然后在隐藏输入提示中粘贴 Key。
+
+ZIP 已包含可执行文件。如果你克隆了源码仓库，首次运行同一条命令时会自动安装锁定版本的依赖并构建 CLI。
 
 | 常用操作 | 命令 |
 | --- | --- |

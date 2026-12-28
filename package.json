@@ -1,6 +1,6 @@
 {
   "name": "prompt-research",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "Research search queries and AI fan-out prompts from a URL using one Sandbase key.",
   "engines": {
@@ -24,13 +24,13 @@
     "!dist/mcp",
     "skills",
     "README.zh-CN.md",
-    "logo.svg",
-    "setup.mjs"
+    "assets",
+    "scripts/setup.mjs"
   ],
   "scripts": {
-    "build": "tsc && node build.mjs",
+    "build": "tsc && node scripts/build.mjs",
     "watch": "tsc --watch",
-    "setup": "node setup.mjs",
+    "setup": "node scripts/setup.mjs",
     "prepack": "npm run build"
   },
   "devDependencies": {
