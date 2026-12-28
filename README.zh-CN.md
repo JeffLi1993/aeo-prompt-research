@@ -1,0 +1,132 @@
+<h1 align="center"><img src="./logo.svg" width="36" height="36" alt="" align="absmiddle">Prompt Research</h1>
+
+<p align="center"><strong>输入一个网址，看看 GEO 用户会怎样搜索你的产品。</strong><br>
+在 Codex、Claude Code 或 Cursor 中收集搜索词和 AI 联网检索词，按主题与搜索意图分组，保留每条结果的来源。主要是为了 GEO & SEO </p>
+
+<p align="center">
+  <a href="./README.md">English</a> · <strong>简体中文</strong>
+</p>
+<p align="center">
+  <a href="https://promptresearch.online/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=prompt-research&amp;utm_content=readme_zh_badge"><img alt="Prompt Research Online" src="https://img.shields.io/badge/Prompt_Research-Online-5be584?labelColor=0b0c0e"></a>
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-16a34a"></a>
+  <a href="https://agentskills.io/"><img alt="Agent Skills: SKILL.md" src="https://img.shields.io/badge/Agent_Skills-SKILL.md-6b7280"></a>
+  <a href="https://www.sandbase.ai/"><img alt="Sandbase API" src="https://img.shields.io/badge/Sandbase-API-2563eb"></a>
+</p>
+
+<a id="preview"></a>
+## 报告预览
+
+> prompt research 下 example.com
+
+Prompt Research 会读取页面，从原文中确认核心关键词，再收集相关查询、合并重复结果，按主题和搜索意图分组。完整示例见 [Adobe Firefly 示例报告](https://promptresearch.online/report/b6ffba46-4442-4777-899c-43757da6f321)，共 375 条结果。
+
+<p align="center">
+  <a href="https://promptresearch.online/">
+    <img src="./assets/home.jpg" alt="Prompt Research 在线版首页" width="100%">
+  </a>
+</p>
+
+
+<a id="quick-start"></a>
+<a id="skill"></a>
+## 快速开始
+
+从 GitHub 安装 Skill：
+
+```sh
+npx skills add https://github.com/JeffLi1993/aeo-prompt-research --skill prompt-research
+```
+
+到 Sandbase 领取 API Key，并保存到本机。所有数据源共用这一个 Key，实际调用可能产生费用。
+
+🎁 **折扣优惠** · 独家合作渠道，免费送 5 credits，大家可以多跑几个报告。
+
+[https://www.sandbase.ai/login?promo=3M5H4B6NT7](https://www.sandbase.ai/login?promo=3M5H4B6NT7)
+
+打开 Codex，输入：
+
+```
+prompt research 下 example.com
+```
+
+把 `example.com` 换成你要分析的网站或具体页面。Claude Code 和 Cursor 同样这样用。
+
+请勿把 Key 发到聊天窗口。在项目根目录运行 `npm run setup` 或 `npm run setup -- --reset-key`，即可在终端隐藏输入中保存或更换 Key。也可以设置环境变量 `SANDBASE_API_KEY`。
+
+想先看看效果，可以直接打开[在线版](https://promptresearch.online/)。
+
+<a id="cli"></a>
+## 命令行 CLI
+
+本地使用 MCP 和 CLI 时，先准备 Node.js 20.19 或更高版本和 npm，再在解压后的 ZIP 或仓库根目录运行 `npm run setup`。按**空格**选择客户端，按**回车**确认，在隐藏输入提示中粘贴 Key。发布版 ZIP 自带可执行文件。使用源码时，首次运行会自动安装锁定版本的依赖。
+
+| 常用操作 | 命令 |
+| --- | --- |
+| 指定客户端，可按需删减 | `npm run setup -- --clients codex,claude,cursor` |
+| 更换已保存的 Key | `npm run setup -- --reset-key` |
+| 预估请求次数，不调用 API | `node dist/prompt-research.mjs run example.com --dry-run` |
+
+安装后在项目根目录运行。默认研究美国市场，语言为英语。
+
+```sh
+# 生成 Markdown 报告
+node dist/prompt-research.mjs run example.com --format md
+
+# 研究德国市场，最多发出 120 次 HTTP 请求，导出为 CSV
+node dist/prompt-research.mjs run example.com --country de --language de --mode full --max-requests 120 --format csv > prompts.csv
+```
+
+| 模式 | 数据来源 |
+| --- | --- |
+| `quick` 快速 | Google 自动补全、Google Trends |
+| `standard` 标准（默认） | 在快速模式基础上，增加 Ahrefs 相关词、匹配词，以及 OpenAI、Claude 和 Gemini 的联网检索词 |
+| `full` 完整 | 在标准模式基础上，增加页面自然排名关键词、Google 相关问题（PAA）和更多自动补全扩展查询 |
+
+默认输出 JSON，进度信息写入标准错误流。部分数据源失败或分类未完成时，可查看报告中的 `errors` 字段。
+
+<a id="mcp"></a>
+## MCP 工具
+
+MCP 服务使用 stdio 通信。接入其他客户端时，启动命令填 `node`，参数依次填已安装文件 `~/.prompt-research/prompt-research.mjs` 的绝对路径和 `mcp`。请把 `~` 展开为用户主目录。
+
+| 工具 | 用法 |
+| --- | --- |
+| `research_start` | 提交一次网址，保存返回的任务 `id`。 |
+| `research_status` | 使用 `id` 每隔几秒查询进度。 |
+| `research_results` | 用 `offset` 和 `limit` 分页，用 `topic` 或 `intent` 筛选。 |
+| `research_export` | 将 `json`、`csv` 或 `md` 文件保存到本地任务目录。 |
+| `research_cancel` | 停止后续请求。已经提交的调用仍可能计费。 |
+
+客户端断开后，本地任务可以继续运行。重新连接后用原任务 ID 查询即可，无需重复提交。电脑关机后，未完成的任务不会自动恢复。
+
+<a id="sdk"></a>
+## JavaScript SDK
+
+在源码目录运行 `npm ci && npm run build`，设置环境变量 `SANDBASE_API_KEY`，然后在项目根目录用 ES 模块运行以下代码。
+
+```js
+import { createResearch } from 'prompt-research'
+
+const client = createResearch({ apiKey: process.env.SANDBASE_API_KEY })
+const report = await client.run({ url: 'example.com', mode: 'standard' })
+console.log(report.topics)
+```
+
+如需更换服务商，按 `src/providers/types.ts` 中的 `Provider` 接口实现适配器，再传入 `createResearch({ provider })`。SDK 不依赖 CLI 或本地文件系统。`npm run watch` 只重新编译 SDK 模块。
+
+<a id="privacy"></a>
+## 费用与隐私
+
+- 实际研究会将网址、页面摘录和查询词发送给 Sandbase 及其上游服务。请求上限包含轮询次数，无法直接限制消费金额。
+- 安装向导将 Key 以明文保存在 `~/.prompt-research/key`，在 Unix 系统上仅文件所有者可读写。CLI 和 MCP 优先使用环境变量 `SANDBASE_API_KEY`，不会自动加载 `.env`。请勿将 Key 发到聊天窗口。
+- MCP 任务和导出文件保存在 `~/.prompt-research/jobs/`，直到手动删除。CLI 默认将报告写入标准输出。
+
+卸载时，先在客户端移除 `prompt-research` MCP 配置，再删除 `~/.agents/skills/`、`~/.claude/skills/` 或 `~/.cursor/skills/` 下对应的 `prompt-research` 文件夹。所有客户端断开连接后，如需清除 Key 和本地报告，可删除 `~/.prompt-research/`。
+
+[MIT 许可证](./LICENSE) · [English](./README.md)
+
+## 搜索意图
+
+报告和 MCP 共用六个筛选值。Informational 表示获取信息，Navigational 表示寻找特定入口，Commercial 表示评估和比较，Transactional 表示购买、预约、报价等行动，Tools 表示直接使用工具或完成任务，Others 表示目的不明确。Unclassified 表示分类步骤失败。
+
+V3 在合并近义词前逐条判断中英文组合句式。“哪款最便宜”属于比较，“最便宜的机票”指向交易。具体产品入口和通用工具由原有聚类请求区分。示例报告中单独复核的条目标记为 review。JSON 中的 intentVersion、intentMethod、intentReason 分别记录版本、判定方式和依据。旧版 Buying 在读取时按新规则判断，无法细分时归入 Commercial，原报告保持不变。
