@@ -43,6 +43,9 @@ export async function classify(data, call, provider = 'claude') {
   return topicRequest(data, call, provider, topicPrompt, {
     title: data.title,
     seed: data.seeds[0].seed,
+    category: data.seeds[0].category,
+    audience: data.seeds[0].audience,
+    productType: data.seeds[0].productType,
     fixedIntents: fixedIntents(items),
     queries: items.map((item, i) => [i, item.text]),
   })
@@ -145,6 +148,9 @@ export async function completePlan(data, plan, call, provider = 'claude') {
   ])
   const repair = await topicRequest(data, call, provider, repairPrompt, {
     seed: data.seeds[0].seed,
+    category: data.seeds[0].category,
+    audience: data.seeds[0].audience,
+    productType: data.seeds[0].productType,
     fixedIntents: fixedIntents(items, missing),
     missing: missing.map(pair),
     reference,

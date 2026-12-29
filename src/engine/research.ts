@@ -99,8 +99,8 @@ export async function research(
   const {
     title,
     seed,
-    evidence,
     seedModel: usedSeedModel,
+    ...seedDetails
   } = await getSeed(
     html,
     provider.generate.bind(provider),
@@ -232,7 +232,7 @@ export async function research(
   }
   return {
     title,
-    seeds: [{ seed, evidence }],
+    seeds: [{ seed, ...seedDetails }],
     secondary,
     rows: selectRows(rows, sources, lengthFiltered),
     sources,

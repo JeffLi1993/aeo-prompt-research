@@ -1,6 +1,6 @@
 {
   "name": "prompt-research",
-  "version": "0.5.5",
+  "version": "0.6.0",
   "type": "module",
   "description": "Research search queries and AI fan-out prompts from a URL using one Sandbase key.",
   "engines": {

@@ -52,7 +52,15 @@ export interface Report {
   intentVersion?: number
   url: string
   title: string
-  seeds: { seed: string; evidence: { field: string; text: string }[] }[]
+  seeds: {
+    seed: string
+    evidence: { field: string; text: string }[]
+    category?: string
+    audience?: string | null
+    productType?: string | null
+    alternatives?: string[]
+    longSeedReason?: string | null
+  }[]
   topics: { name: string; count: number }[]
   rows: Row[]
   errors: string[]
